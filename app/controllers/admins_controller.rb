@@ -5,27 +5,15 @@ class AdminsController < ApplicationController
   include Blacklight::Configurable
   include Blacklight::Catalog
 
-  include Pundit
-  rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
+  include AdminOnly
 
   RECENT_CHANGES = 25
 
   before_action :set_paper_trail_whodunnit
   before_action :set_admin, only: [:show, :edit, :update, :destroy]
 
-  before_action :verify_user
-
   solr_config = Rails.application.config_for :blacklight
   @@solr = RSolr.connect :url => solr_config['url'] # get this from blacklight config
-
-  def verify_user
-    if current_user.to_s.blank?
-      flash[:notice] = I18n.t('admin.need_login') and raise Blacklight::Exceptions::AccessDenied
-    elsif Rails.configuration.x.admin_users_email.include? current_user.email
-    else
-      raise Pundit::NotAuthorizedError
-    end
-  end
 
   # GET /admins
   # GET /admins.json
@@ -74,7 +62,6 @@ class AdminsController < ApplicationController
 
   # GET /admins/new
   def new
-    verify_user
     @keyword_list = keyword_list
     @name_list = name_list
     @title_list = Admin.all.map {|a| [a.title, a.id]}
@@ -250,9 +237,4 @@ class AdminsController < ApplicationController
     end
     return searchblocksystem, searchblockcontent
   end
-end
-
-def user_not_authorized
-  flash[:alert] = "You are not authorized to perform this action."
-  redirect_to(request.referrer || root_path)
 end
