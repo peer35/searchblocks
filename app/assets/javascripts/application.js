@@ -12,7 +12,6 @@
 //
 //= require jquery3
 //= require popper
-//= require twitter/typeahead
 //= require bootstrap
 //= require jquery_ujs
 //= require turbolinks

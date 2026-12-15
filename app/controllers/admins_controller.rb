@@ -5,38 +5,32 @@ class AdminsController < ApplicationController
   include Blacklight::Configurable
   include Blacklight::Catalog
 
-  include Pundit
-  rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
+  include AdminOnly
+
+  RECENT_CHANGES = 25
 
   before_action :set_paper_trail_whodunnit
   before_action :set_admin, only: [:show, :edit, :update, :destroy]
 
-  before_action :require_user_authentication_provider
-  before_action :verify_user
-
   solr_config = Rails.application.config_for :blacklight
   @@solr = RSolr.connect :url => solr_config['url'] # get this from blacklight config
-
-  def verify_user
-    if current_user.to_s.blank?
-      flash[:notice] = I18n.t('admin.need_login') and raise Blacklight::Exceptions::AccessDenied
-    elsif Rails.configuration.x.admin_users_email.include? current_user.email
-    else
-      raise Pundit::NotAuthorizedError
-    end
-  end
 
   # GET /admins
   # GET /admins.json
   def index
     @admins = Admin.all
-    @destroyed = PaperTrail::Version.where("event = 'destroy'").order(:created_at).reverse
 
     respond_to do |wants|
       wants.csv do
         render_csv("blocks-#{Time.now.strftime("%Y%m%d")}")
       end
       wants.html do
+        # 'admin' is the bulk import, not a person
+        @changed = Admin.where.not(user_email: 'admin').order(updated_at: :desc).limit(RECENT_CHANGES)
+        # latest deletion of each block that hasn't been restored
+        latest = PaperTrail::Version.where(item_type: 'Admin', event: 'destroy')
+                                    .where.not(item_id: Admin.select(:id)).group(:item_id).select('MAX(id)')
+        @destroyed = PaperTrail::Version.where(id: latest).order(created_at: :desc)
         render :index
       end
     end
@@ -68,7 +62,6 @@ class AdminsController < ApplicationController
 
   # GET /admins/new
   def new
-    verify_user
     @keyword_list = keyword_list
     @name_list = name_list
     @title_list = Admin.all.map {|a| [a.title, a.id]}
@@ -244,9 +237,4 @@ class AdminsController < ApplicationController
     end
     return searchblocksystem, searchblockcontent
   end
-end
-
-def user_not_authorized
-  flash[:alert] = "You are not authorized to perform this action."
-  redirect_to(request.referrer || root_path)
 end

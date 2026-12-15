@@ -1,9 +1,9 @@
-FROM ruby:3.2
+FROM ruby:3.4
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         postgresql-client \
-    && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+    && curl -fsSL https://deb.nodesource.com/setup_24.x | bash - \
     && apt-get install -y nodejs \
     #for troubleshooting
     && apt-get install -y nano \
@@ -19,7 +19,7 @@ COPY --chown=appuser Gemfile* ./
 ENV ENV_RAILS=production
 RUN bundle install
 COPY --chown=appuser . .
-RUN chmod -R 777 /usr/src/app/tmp && chmod +x /usr/src/app/lib/docker-entrypoint.sh && bundle exec rake app:update:bin
+RUN chmod -R 777 /usr/src/app/tmp && chmod +x /usr/src/app/lib/docker-entrypoint.sh
 ENTRYPOINT ["/usr/src/app/lib/docker-entrypoint.sh"]
 CMD sh -c "bin/rails server -e production -b 0.0.0.0"
 

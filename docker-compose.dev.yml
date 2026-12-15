@@ -1,4 +1,3 @@
-version: '3'
 networks:
   default:
     external:
@@ -14,8 +13,8 @@ services:
     ports:
       - "8985:8983"
     volumes:
-      - /docker/solr/data:/var/solr/data
-      - /docker/solr/configsets:/opt/solr/server/solr/configsets
+      - ${DATA_DIR}/solr/data:/var/solr/data
+      - ${DATA_DIR}/solr/configsets:/opt/solr/server/solr/configsets
     entrypoint:
       - bash
       - "-c"
@@ -45,7 +44,8 @@ services:
     command: sh -c "bin/rails server -e development -b 0.0.0.0"
     volumes:
       - .:/usr/src/app
-      - /docker/searchblocks/log:/usr/src/app/log
+      - /usr/src/app/tmp
+      - ${DATA_DIR}/searchblocks/log/app:/usr/src/app/log
     ports:
       - "3013:3000"
 
@@ -59,4 +59,4 @@ services:
       POSTGRES_DB: ${DB_NAME_SEARCHBLOCKS}
       PGDATA: /var/lib/postgresql/data/pgdata
     volumes:
-      - /docker/searchblocks/db:/var/lib/postgresql/data
+      - ${DATA_DIR}/searchblocks/db:/var/lib/postgresql/data

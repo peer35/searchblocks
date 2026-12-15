@@ -1,6 +1,6 @@
 <p id="notice"><%= notice %></p>
 <div id="content" class="col-md-9 col-sm-8">
-  <h1>Changed</h1>
+  <h1>Recently changed</h1>
   <table>
     <thead>
     <tr>
@@ -13,21 +13,15 @@
     </tr>
     </thead>
     <tbody>
-    <!-- new, updated -->
-    <% sorted = @admins.order(:updated_at).reverse %>
-    <% sorted.each do |admin| %>
-
-      <% if (admin.updated_at > (Time.now - 3.month)) && (admin.user_email != 'admin') %>
-        <tr>
-          <td><%= admin.title %></td>
-          <td><%= admin.user_email %></td>
-          <td><%= admin.versions.last.event %></td>
-          <td><%= admin.updated_at.localtime.strftime('%F %R') %></td>
-          <td><%= link_to 'edit', edit_admin_path(admin), class: "btn btn-primary" %></td>
-          <td><%= link_to 'show', {:controller => 'catalog', action: "show", id: admin.id}, class: "btn btn-primary" %></td>
-        </tr>
-      <% end %>
-
+    <% @changed.each do |admin| %>
+      <tr>
+        <td><%= admin.title %></td>
+        <td><%= admin.user_email %></td>
+        <td><%= admin.versions.last&.event %></td>
+        <td><%= admin.updated_at.localtime.strftime('%F %R') %></td>
+        <td><%= link_to 'edit', edit_admin_path(admin), class: "btn btn-primary" %></td>
+        <td><%= link_to 'show', {:controller => 'catalog', action: "show", id: admin.id}, class: "btn btn-primary" %></td>
+      </tr>
     <% end %>
     </tbody>
   </table>
@@ -45,20 +39,14 @@
     </tr>
     </thead>
     <tbody>
-    <!-- deleted -->
-    <% if !@destroyed.nil? %>
-      <% @destroyed.each do |version| %>
-
-        <tr>
-          <% if (!Admin.where(id: version.item_id).exists?) && (version.created_at > Time.now - 3.month) %>
-            <td><%= version.reify.title %></td>
-            <td><%= User.find(version.whodunnit).email %></td>
-            <td><%= version.event %></td>
-            <td><%= version.created_at.localtime.strftime('%F %R') %></td>
-            <td><%= link_to 'undo delete', {:controller => 'versions', action: "revert", id: version.id}, class: "btn btn-primary", method: :post %></td>
-          <% end %>
-        </tr>
-      <% end %>
+    <% @destroyed.each do |version| %>
+      <tr>
+        <td><%= version.reify.title %></td>
+        <td><%= User.find_by(id: version.whodunnit)&.email %></td>
+        <td><%= version.event %></td>
+        <td><%= version.created_at.localtime.strftime('%F %R') %></td>
+        <td><%= link_to 'undo delete', {:controller => 'versions', action: "revert", id: version.id}, class: "btn btn-primary", method: :post %></td>
+      </tr>
     <% end %>
     </tbody>
   </table>

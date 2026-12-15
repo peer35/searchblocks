@@ -1,8 +1,9 @@
 <script>
-    $(document).ready(ready)
-    $(document).on('turbolinks:load', ready)
+    // application.js is deferred, so jQuery isn't available yet on a full page load.
+    // turbolinks:load fires both after a full load and after a Turbolinks visit.
+    document.addEventListener('turbolinks:load', initAdminForm, {once: true})
 
-    function ready() {
+    function initAdminForm() {
         $("#kw").select2({
             tags: true
         })

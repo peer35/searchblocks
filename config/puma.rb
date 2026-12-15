@@ -22,6 +22,10 @@ environment ENV.fetch("RAILS_ENV") {"development"}
 # processes).
 #
 # workers ENV.fetch("WEB_CONCURRENCY") { 2 }
+#
+# Puma 6 reads WEB_CONCURRENCY from the environment by itself, which would start
+# cluster mode with one worker. Force single mode to keep the existing behaviour.
+workers 0
 
 # Use the `preload_app!` method when specifying a `workers` number.
 # This directive tells Puma to first boot the application and load code
