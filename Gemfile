@@ -59,6 +59,8 @@ group :development, :test do
 end
 
 gem 'rsolr', '>= 1.0'
+# No longer bundled with Ruby since 3.4, used for the CSV export
+gem 'csv'
 gem 'devise'
 gem 'devise-guests', '> 0.6'
 
