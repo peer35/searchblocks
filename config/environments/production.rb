@@ -56,6 +56,8 @@ Rails.application.configure do
 
   # prevent host header injection
   config.action_controller.default_url_options = {host: ENV["SITE_NAME"]}
+  # Redirects go to SITE_NAME, also when the site is visited through another hostname.
+  config.action_controller.allowed_redirect_hosts = [ENV["SITE_NAME"]].compact
   config.action_mailer.default_url_options = {host: ENV["SITE_NAME"]}
 
   # Use the lowest log level to ensure availability of diagnostic information
