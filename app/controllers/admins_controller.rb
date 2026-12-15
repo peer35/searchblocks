@@ -8,6 +8,8 @@ class AdminsController < ApplicationController
   include Pundit
   rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
 
+  RECENT_CHANGES = 25
+
   before_action :set_paper_trail_whodunnit
   before_action :set_admin, only: [:show, :edit, :update, :destroy]
 
@@ -29,13 +31,18 @@ class AdminsController < ApplicationController
   # GET /admins.json
   def index
     @admins = Admin.all
-    @destroyed = PaperTrail::Version.where("event = 'destroy'").order(:created_at).reverse
 
     respond_to do |wants|
       wants.csv do
         render_csv("blocks-#{Time.now.strftime("%Y%m%d")}")
       end
       wants.html do
+        # 'admin' is the bulk import, not a person
+        @changed = Admin.where.not(user_email: 'admin').order(updated_at: :desc).limit(RECENT_CHANGES)
+        # latest deletion of each block that hasn't been restored
+        latest = PaperTrail::Version.where(item_type: 'Admin', event: 'destroy')
+                                    .where.not(item_id: Admin.select(:id)).group(:item_id).select('MAX(id)')
+        @destroyed = PaperTrail::Version.where(id: latest).order(created_at: :desc)
         render :index
       end
     end
