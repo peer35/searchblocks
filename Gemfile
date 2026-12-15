@@ -12,7 +12,7 @@ gem 'rails', ' <7.0'
 # Rails 6.1 requires sqlite3 1.x
 gem 'sqlite3', '~> 1.4'
 # Use Puma as the app server
-gem 'puma', '~> 6.4'
+gem 'puma', '~> 7.2'
 # Use SCSS for stylesheets
 gem 'sass-rails', '~> 6.0'
 # Use Terser as compressor for JavaScript assets (Uglifier can't parse the
