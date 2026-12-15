@@ -8,14 +8,16 @@ end
 
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails'
 gem 'rails', ' <7.0'
-# Use sqlite3 as the database for Active Record
-gem 'sqlite3'
+# Use sqlite3 as the database for Active Record (test env only; dev/prod use Postgres)
+# Rails 6.1 requires sqlite3 1.x
+gem 'sqlite3', '~> 1.4'
 # Use Puma as the app server
-gem 'puma', '~> 4.0'
+gem 'puma', '~> 6.4'
 # Use SCSS for stylesheets
 gem 'sass-rails', '~> 6.0'
-# Use Uglifier as compressor for JavaScript assets
-gem 'uglifier', '>= 1.3.0'
+# Use Terser as compressor for JavaScript assets (Uglifier can't parse the
+# optional chaining in Blacklight 8's JS bundle)
+gem 'terser'
 # Use CoffeeScript for .coffee assets and views
 gem 'coffee-rails', '~> 4.2'
 # See https://github.com/rails/execjs#readme for more supported runtimes
@@ -52,8 +54,10 @@ end
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem 'tzinfo-data', platforms: [:mingw, :mswin, :x64_mingw, :jruby]
 
-gem 'blacklight', '< 8.0'
+gem 'blacklight', '~> 8.0'
 group :development, :test do
+  # Rails 6.1's test runner predates minitest 6
+  gem 'minitest', '< 6'
   gem 'solr_wrapper', '>= 0.3'
 end
 
@@ -74,4 +78,3 @@ gem 'sitemap_generator'
 
 gem 'bootstrap', '~> 4.0'
 gem 'popper_js'
-gem 'twitter-typeahead-rails', '0.11.1.pre.corejavascript' 

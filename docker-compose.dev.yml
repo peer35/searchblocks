@@ -45,7 +45,7 @@ services:
     volumes:
       - .:/usr/src/app
       - /usr/src/app/tmp
-      - ${DATA_DIR}/cosmin/log/app:/usr/src/app/log
+      - ${DATA_DIR}/searchblocks/log/app:/usr/src/app/log
     ports:
       - "3013:3000"
 

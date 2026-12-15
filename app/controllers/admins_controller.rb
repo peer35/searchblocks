@@ -11,7 +11,6 @@ class AdminsController < ApplicationController
   before_action :set_paper_trail_whodunnit
   before_action :set_admin, only: [:show, :edit, :update, :destroy]
 
-  before_action :require_user_authentication_provider
   before_action :verify_user
 
   solr_config = Rails.application.config_for :blacklight
